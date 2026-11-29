@@ -1,0 +1,170 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Configuración de presupuesto mensual y perfil privado del usuario autenticado.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Identificador único de Firebase Auth del propietario.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Nombre visible del usuario.",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "monthlyBudget": {
+          "type": "number",
+          "description": "Presupuesto mensual base configurado en pesos colombianos (COP)."
+        },
+        "budgetConfigured": {
+          "type": "boolean",
+          "description": "Indica si el usuario ya completó la configuración inicial de su presupuesto."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Marca de tiempo de creación del perfil en el servidor."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Marca de tiempo de la última actualización del perfil en el servidor."
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "monthlyBudget",
+        "budgetConfigured",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Movement": {
+      "title": "Movement",
+      "description": "Registro individual de gasto o ingreso mensual perteneciente a un usuario.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "UID de Firebase Auth del propietario del movimiento.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "type": {
+          "type": "string",
+          "description": "Tipo de movimiento financiero.",
+          "enum": ["expense", "income"],
+          "maxLength": 16
+        },
+        "day": {
+          "type": "number",
+          "description": "Día del mes (1 a 31)."
+        },
+        "isoDate": {
+          "type": "string",
+          "description": "Fecha en formato YYYY-MM-DD.",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "dateLabel": {
+          "type": "string",
+          "description": "Etiqueta legible de la fecha.",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "description": {
+          "type": "string",
+          "description": "Descripción corta del gasto o ingreso.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "category": {
+          "type": "string",
+          "description": "Categoría del movimiento.",
+          "enum": [
+            "Alimentación",
+            "Transporte",
+            "Servicios públicos",
+            "Ropa y compras personales",
+            "Entretenimiento y ocio",
+            "Salario",
+            "Trabajo independiente",
+            "Negocio",
+            "Inversiones",
+            "Regalo",
+            "Bonificación",
+            "Reembolso",
+            "Otro"
+          ],
+          "maxLength": 40
+        },
+        "amount": {
+          "type": "number",
+          "description": "Monto del movimiento en COP (mayor a 0)."
+        },
+        "paymentMethod": {
+          "type": "string",
+          "description": "Medio de pago opcional (usado en ingresos).",
+          "enum": [
+            "Efectivo",
+            "Cuenta bancaria",
+            "Nequi",
+            "Daviplata",
+            "Tarjeta",
+            "Otro"
+          ],
+          "maxLength": 32
+        },
+        "notes": {
+          "type": "string",
+          "description": "Observaciones opcionales del movimiento.",
+          "maxLength": 300
+        },
+        "createdOrder": {
+          "type": "number",
+          "description": "Orden incremental de creación en el mes."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Marca de tiempo de creación en el servidor."
+        }
+      },
+      "required": [
+        "uid",
+        "type",
+        "day",
+        "isoDate",
+        "dateLabel",
+        "description",
+        "category",
+        "amount",
+        "createdOrder",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Documento privado del perfil y presupuesto mensual del usuario."
+    },
+    "/users/{userId}/movements/{movementId}": {
+      "schema": {
+        "$ref": "#/entities/Movement"
+      },
+      "description": "Subcolección privada de gastos e ingresos registrados por el usuario."
+    }
+  }
+}
